@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "annual_rows": 35,
+  "sector_rows": 105,
+  "missing_core_values": 0,
+  "duplicate_years": 0,
+  "local_growth_years": "1991–2024 (34 comparisons)",
+  "max_local_growth_difference_pp": 6.17284001691587e-13,
+  "max_supplied_growth_difference_pp": 6.17284001691587e-13,
+  "max_residual_difference_pp": 0.0,
+  "tolerance_pp": 1e-09,
+  "first_year_check": "1990: supplied crosscheck only; 1989 GDP not provided.",
+  "source_scope": "Internal checks on supplied files; no new WDI download or raw API audit.",
+  "source_metadata": "Workbook: API updated 2026-07-13; downloaded 2026-10-03.",
+  "user_study": "Not conducted. Template supplied for 3–5 students.",
+  "peer_review": "Pending team review.",
+  "sha256": {
+    "growth_crosscheck(2).csv": "0d62a897ffeb375170c4f7d29222032aa4ff7301daec3ed38933db3ffc8d9ea1",
+    "vietnam_gdp_1990_2024(2).csv": "39ca5c8a1d289c3b1764b51472e7109c5a7b93d3918b75ce981299a3c81124c0",
+    "vietnam_gdp_per_capita_optional_1990_2024(2).csv": "091ef57a99eab32b261f47a13d6434d25360d618a3e5f5b76247835cd9408d2f",
+    "vietnam_gdp_sector_1990_2024(2).xlsx": "00f1dc7541f62534e0f3bdc9fa8a886073c5fb59f531ccdc04afa9a514bf4013"
+  }
+}
