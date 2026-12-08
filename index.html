@@ -1,0 +1,747 @@
+<!doctype html>
+<html
+  lang="en"
+  data-site-origin="https://vietnam-gdp-observatory-thien-tu-2026.doublejive.chatgpt.site"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore Vietnam's economic structure, GDP and real growth from 1990 to 2024."
+    />
+    <meta name="theme-color" content="#122e36" />
+    <title>Vietnam GDP Observatory · 1990–2024</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="vendor/d3.v7.js" defer></script>
+    <script src="data/snapshot.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- 01. Navigation: every section belongs to the same shared data state. -->
+    <aside class="sidebar" aria-label="Project navigation">
+      <a class="brand" href="#overview" aria-label="Vietnam GDP Observatory home">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#163d43" />
+          <path d="M10 28V21M20 28V15M30 28V9" stroke="#bce5d4" stroke-width="5" />
+        </svg>
+        <span>VIETNAM<span class="brand-sub">GDP OBSERVATORY</span></span>
+      </a>
+
+      <p class="nav-caption">EXPLORE THE ECONOMY</p>
+      <nav class="navigation" aria-label="Main sections">
+        <button class="nav-link active" data-view="overview" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">◫</span> Overview
+        </button>
+        <button class="nav-link" data-view="compare">
+          <span class="nav-icon" aria-hidden="true">⇄</span> Compare periods
+        </button>
+        <button class="nav-link" data-view="relationships">
+          <span class="nav-icon" aria-hidden="true">⠿</span> Relationships
+        </button>
+        <button class="nav-link" data-view="data">
+          <span class="nav-icon" aria-hidden="true">▤</span> Data &amp; sources
+        </button>
+        <button class="nav-link" data-view="about">
+          <span class="nav-icon" aria-hidden="true">ⓘ</span> About the project
+        </button>
+      </nav>
+
+      <div class="sidebar-note">
+        <span class="tiny-label">ONE COUNTRY. 35 YEARS.</span>
+        <p>Follow the changes behind the headline GDP number.</p>
+        <div class="mini-timeline"><span>1990</span><span>2024</span></div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <span class="live-dot"></span> World Bank WDI snapshot
+        <p>Data Science &amp; Visualization<br />Team Thiên Tứ · Vinh · Kim Ngân</p>
+      </div>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <!-- 02. Header and global actions. -->
+      <header class="topbar">
+        <span class="breadcrumb">VIETNAM / ECONOMIC STRUCTURE</span>
+        <div class="topbar-actions">
+          <button id="share-button" class="button quiet">Copy view link</button>
+          <button id="export-csv" class="button primary">↓ Export data</button>
+        </div>
+      </header>
+
+      <div id="load-state" class="load-state" role="status">
+        Loading and checking the supplied dataset…
+      </div>
+      <div id="error-state" class="error-state" role="alert" hidden>
+        <h2>We could not load the data</h2>
+        <p id="error-message"></p>
+        <button id="retry-load" class="button">Try again</button>
+        <button id="use-snapshot" class="button primary">Use bundled snapshot</button>
+      </div>
+      <noscript
+        >This dashboard needs JavaScript to display the charts and controls.</noscript
+      >
+
+      <div id="application" hidden>
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow">AN INTERACTIVE ECONOMIC PORTRAIT · 1990–2024</p>
+            <h1 id="page-title">How Vietnam’s economy changed.</h1>
+            <p id="page-description" class="page-description">
+              Explore the shift in economic structure, and the growth behind it.
+            </p>
+          </div>
+          <div class="coverage-stamp">
+            <strong>35</strong><span>years of<br />perspective</span>
+          </div>
+        </section>
+
+        <!-- 03. Global filtering and year selection, also usable with a keyboard. -->
+        <section class="filter-bar" aria-label="Global year controls">
+          <div class="filter-item">
+            <label for="start-year">FROM</label>
+            <select id="start-year"></select>
+          </div>
+          <span class="range-arrow" aria-hidden="true">→</span>
+          <div class="filter-item">
+            <label for="end-year">TO</label>
+            <select id="end-year"></select>
+          </div>
+          <div class="filter-divider"></div>
+          <div class="filter-item selected-year-control">
+            <label for="selected-year">INSPECT YEAR</label>
+            <select id="selected-year"></select>
+          </div>
+          <button id="play-years" class="button quiet" aria-pressed="false">
+            ▷ Play
+          </button>
+          <div class="range-presets" aria-label="Period presets">
+            <button class="chip" data-range="1990,2024">Full period</button>
+            <button class="chip" data-range="2000,2024">2000–2024</button>
+            <button class="chip" data-range="2010,2024">2010–2024</button>
+          </div>
+          <div class="filter-spacer"></div>
+          <button id="undo-range" class="button quiet" disabled>Undo range</button>
+          <button id="reset-button" class="button">↺ Reset</button>
+        </section>
+        <div class="selection-status">
+          <span id="range-summary"></span>
+          <span id="selection-mode">Hover to explore · Click to pin a year</span>
+          <button id="unpin-button" class="text-button" hidden>Unpin year</button>
+        </div>
+
+        <!-- 04. Overview: coordinated charts with separate measurement units. -->
+        <section id="view-overview" class="view" aria-label="Overview">
+          <div class="kpi-grid" id="kpi-grid"></div>
+
+          <div class="overview-grid">
+            <article class="card composition-card">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">THE CHANGING MIX</p>
+                  <h2>Economic structure</h2>
+                </div>
+                <div class="card-actions">
+                  <label class="sr-only" for="composition-mode"
+                    >Composition chart type</label
+                  >
+                  <select id="composition-mode">
+                    <option value="stack">Stacked area</option>
+                    <option value="lines">Sector lines</option>
+                  </select>
+                  <button
+                    class="icon-button"
+                    data-export="composition-chart"
+                    aria-label="Export economic structure chart as SVG"
+                  >
+                    ↓
+                  </button>
+                </div>
+              </div>
+              <p class="chart-subtitle">
+                Share of GDP (%) · current prices · original denominator
+              </p>
+              <div
+                id="sector-legend"
+                class="legend"
+                aria-label="Sector focus controls"
+              ></div>
+              <div id="composition-chart" class="chart chart-large"></div>
+              <p class="chart-note">
+                Grey is the calculated residual, not a fourth industry. The change around
+                2010 needs comparability review.
+              </p>
+              <div class="brush-label">
+                <span>DRAG TO SELECT A PERIOD</span><span>1990–2024</span>
+              </div>
+              <div id="range-chart" class="chart brush-chart"></div>
+            </article>
+
+            <article class="card year-card">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">YEAR IN FOCUS</p>
+                  <h2 id="detail-year">2024</h2>
+                </div>
+                <span id="pin-status" class="badge">Selected</span>
+              </div>
+              <p class="chart-subtitle">Share of GDP and derived current-US$ value</p>
+              <div id="year-sector-details"></div>
+              <div id="year-insight" class="insight-box"></div>
+              <p class="small-note">
+                A smaller share can accompany a larger nominal value.
+              </p>
+            </article>
+          </div>
+
+          <div class="two-column">
+            <article class="card">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">ECONOMIC SCALE</p>
+                  <h2>GDP over time</h2>
+                </div>
+                <div class="card-actions">
+                  <label class="sr-only" for="gdp-mode">GDP price basis</label>
+                  <select id="gdp-mode">
+                    <option value="real">Constant 2015 US$</option>
+                    <option value="current">Current US$</option>
+                  </select>
+                  <button
+                    class="icon-button"
+                    data-export="gdp-chart"
+                    aria-label="Export GDP chart as SVG"
+                  >
+                    ↓
+                  </button>
+                </div>
+              </div>
+              <p id="gdp-unit" class="chart-subtitle">
+                US$ billion · constant 2015 prices
+              </p>
+              <div id="gdp-chart" class="chart"></div>
+              <p class="chart-note">
+                Current-dollar values reflect prices and exchange rates as well as output.
+              </p>
+            </article>
+            <article class="card">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">PACE OF CHANGE</p>
+                  <h2>Annual real GDP growth</h2>
+                </div>
+                <button
+                  class="icon-button"
+                  data-export="growth-chart"
+                  aria-label="Export growth chart as SVG"
+                >
+                  ↓
+                </button>
+              </div>
+              <p class="chart-subtitle">Annual growth (%) · official WDI series</p>
+              <div id="growth-chart" class="chart"></div>
+              <p class="chart-note">
+                The GDP price switch does not change this real-growth series.
+              </p>
+            </article>
+            <article class="card">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">SHARE &amp; VALUE</p>
+                  <h2>Look inside a sector</h2>
+                </div>
+                <button
+                  class="icon-button"
+                  data-export="sector-chart"
+                  aria-label="Export selected-sector chart as SVG"
+                >
+                  ↓
+                </button>
+              </div>
+              <div class="inline-controls">
+                <label for="sector-choice">Sector</label>
+                <select id="sector-choice">
+                  <option value="agriculture">Agriculture</option>
+                  <option value="industry">Industry &amp; construction</option>
+                  <option value="services">Services</option>
+                </select>
+                <label class="sr-only" for="sector-mode">Sector measure</label>
+                <select id="sector-mode">
+                  <option value="share">Share (% GDP)</option>
+                  <option value="value">Value (current US$ bn)</option>
+                </select>
+              </div>
+              <div id="sector-chart" class="chart"></div>
+              <p id="sector-insight" class="chart-note"></p>
+            </article>
+            <article class="card">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">OUTPUT PER PERSON</p>
+                  <h2>Real GDP per capita</h2>
+                </div>
+                <button
+                  class="icon-button"
+                  data-export="percapita-chart"
+                  aria-label="Export GDP per capita chart as SVG"
+                >
+                  ↓
+                </button>
+              </div>
+              <p class="chart-subtitle">Constant 2015 US$ per person</p>
+              <div id="percapita-chart" class="chart"></div>
+              <p class="chart-note">
+                An average measure of output; it does not measure household income.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 05. Period comparison: all calculations use the global endpoints. -->
+        <section id="view-compare" class="view" aria-label="Period comparison" hidden>
+          <div id="comparison-summary" class="comparison-summary"></div>
+          <div class="two-column">
+            <article class="card">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">THE SAME STARTING POINT</p>
+                  <h2>Growth on a common base</h2>
+                </div>
+                <button
+                  class="icon-button"
+                  data-export="index-chart"
+                  aria-label="Export indexed GDP chart as SVG"
+                >
+                  ↓
+                </button>
+              </div>
+              <p id="index-unit" class="chart-subtitle"></p>
+              <div class="legend static-legend">
+                <span><i style="--swatch: #13796a"></i>Real GDP</span>
+                <span><i style="--swatch: #5064bd"></i>Real GDP per capita</span>
+              </div>
+              <div id="index-chart" class="chart"></div>
+              <p class="chart-note">
+                Both start at 100. The gap compares relative changes, not dollar levels.
+              </p>
+            </article>
+            <article class="card">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">WHO GAINED SHARE?</p>
+                  <h2>Sector endpoints</h2>
+                </div>
+                <button
+                  class="icon-button"
+                  data-export="comparison-chart"
+                  aria-label="Export sector comparison chart as SVG"
+                >
+                  ↓
+                </button>
+              </div>
+              <div class="inline-controls">
+                <label class="sr-only" for="compare-mode">Comparison measure</label>
+                <select id="compare-mode">
+                  <option value="share">Share (% GDP)</option>
+                  <option value="value">Value (current US$ bn)</option>
+                </select>
+                <label class="sr-only" for="compare-sort">Sector order</label>
+                <select id="compare-sort">
+                  <option value="original">Sector order</option>
+                  <option value="end">End value: high to low</option>
+                  <option value="change">Change: high to low</option>
+                </select>
+              </div>
+              <p id="comparison-key" class="chart-subtitle"></p>
+              <div id="comparison-chart" class="chart"></div>
+              <p class="chart-note">
+                Share change uses percentage points (pp). Nominal value uses current US$.
+              </p>
+            </article>
+          </div>
+          <article class="card">
+            <div class="card-heading"><h2>The numbers behind the comparison</h2></div>
+            <div class="table-wrap"><table id="comparison-table"></table></div>
+            <p id="comparison-caveat" class="chart-note"></p>
+          </article>
+        </section>
+
+        <!-- 06. Relationships: observational exploration, never a causal claim. -->
+        <section id="view-relationships" class="view" aria-label="Relationships" hidden>
+          <div class="notice">
+            Each point is one year. Association does not establish causation or a sector’s
+            contribution to real GDP growth.
+          </div>
+          <div class="two-column">
+            <article class="card">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">COMPOSITION IN CONTEXT</p>
+                  <h2>Share and economic performance</h2>
+                </div>
+                <button
+                  class="icon-button"
+                  data-export="scatter-chart"
+                  aria-label="Export relationship chart as SVG"
+                >
+                  ↓
+                </button>
+              </div>
+              <div class="inline-controls wrap">
+                <label for="scatter-sector">Sector</label>
+                <select id="scatter-sector">
+                  <option value="agriculture">Agriculture</option>
+                  <option value="industry">Industry &amp; construction</option>
+                  <option value="services">Services</option>
+                </select>
+                <label for="scatter-metric">Y</label>
+                <select id="scatter-metric">
+                  <option value="growth">Real GDP growth (%)</option>
+                  <option value="percapita">Real GDP/person (2015 US$)</option>
+                </select>
+              </div>
+              <div class="inline-controls">
+                <label class="checkbox-label">
+                  <input id="bubble-size" type="checkbox" /> Size by real GDP
+                </label>
+                <label class="checkbox-label">
+                  <input id="scatter-brush" type="checkbox" /> Select points
+                </label>
+                <button id="clear-brush" class="text-button">Clear selection</button>
+              </div>
+              <div id="scatter-chart" class="chart chart-large"></div>
+              <div id="bubble-legend" class="bubble-legend" hidden></div>
+              <p id="scatter-summary" class="chart-note"></p>
+              <p id="brush-summary" class="small-note"></p>
+            </article>
+            <article class="card">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">THE DISTRIBUTION OF GROWTH</p>
+                  <h2>How often did growth fall here?</h2>
+                </div>
+                <button
+                  class="icon-button"
+                  data-export="histogram-chart"
+                  aria-label="Export growth histogram as SVG"
+                >
+                  ↓
+                </button>
+              </div>
+              <div class="inline-controls">
+                <label for="histogram-bins">Number of bins</label>
+                <select id="histogram-bins">
+                  <option value="5">5</option>
+                  <option value="8" selected>8</option>
+                  <option value="10">10</option>
+                </select>
+              </div>
+              <div id="histogram-chart" class="chart chart-large"></div>
+              <p id="histogram-summary" class="chart-note"></p>
+              <div id="relationship-detail" class="insight-box"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 07. Readable tables, provenance, validation and reusable downloads. -->
+        <section id="view-data" class="view" aria-label="Data and sources" hidden>
+          <div id="validation-cards" class="validation-grid"></div>
+          <article class="card">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">INSPECT EVERY OBSERVATION</p>
+                <h2>Data explorer</h2>
+              </div>
+              <div class="card-actions">
+                <button id="export-json" class="button">↓ JSON</button>
+                <button id="export-table" class="button primary">↓ Table CSV</button>
+              </div>
+            </div>
+            <div class="inline-controls wrap">
+              <label for="table-mode">Table</label>
+              <select id="table-mode">
+                <option value="annual">Annual indicators</option>
+                <option value="sectors">Sector shares &amp; values</option>
+                <option value="validation">Growth validation</option>
+              </select>
+              <label for="table-search">Find a year</label>
+              <input id="table-search" type="search" placeholder="e.g. 2024" />
+              <label class="checkbox-label">
+                <input id="table-all" type="checkbox" /> Ignore period filter
+              </label>
+            </div>
+            <p id="table-count" class="small-note"></p>
+            <div class="table-wrap"><table id="data-table"></table></div>
+            <p class="chart-note">
+              Click a column to sort. Select a year to inspect it across the charts.
+            </p>
+          </article>
+
+          <div class="two-column">
+            <article class="card">
+              <p class="eyebrow">PROVENANCE</p>
+              <h2>Sources &amp; definitions</h2>
+              <p class="small-note">
+                World Bank, World Development Indicators · CC BY 4.0. The workbook records
+                an API update on 13 July 2026 and download on 3 October 2026. This app
+                uses your supplied snapshot; it does not refresh values from the live API.
+              </p>
+              <div id="sources-list"></div>
+              <a
+                class="source-link"
+                target="_blank"
+                rel="noreferrer"
+                href="https://datahelpdesk.worldbank.org/knowledgebase/articles/114948-what-is-the-difference-between-total-value-added-a"
+              >
+                Why total sector value added and GDP can differ ↗
+              </a>
+            </article>
+            <article class="card">
+              <p class="eyebrow">CHECKS YOU CAN REPRODUCE</p>
+              <h2>What was validated?</h2>
+              <div id="validation-details"></div>
+              <div class="download-list">
+                <a href="data/annual.csv" download
+                  >Prepared annual dataset <span>CSV ↓</span></a
+                >
+                <a href="data/sectors_long.csv" download
+                  >105 year–sector observations <span>CSV ↓</span></a
+                >
+                <a href="data/validation_report.json" download
+                  >Validation report <span>JSON ↓</span></a
+                >
+                <a href="https://vietnam-gdp-observatory-thien-tu-2026.doublejive.chatgpt.site/downloads/Vietnam_GDP_Project.zip" download
+                  >Complete website &amp; source files <span>ZIP ↓</span></a
+                >
+                <a href="https://vietnam-gdp-observatory-thien-tu-2026.doublejive.chatgpt.site/downloads/Vietnam_GDP_Standalone.html" download
+                  >Single-file offline dashboard <span>HTML ↓</span></a
+                >
+              </div>
+              <details>
+                <summary>Download the four original input files</summary>
+                <div id="raw-downloads" class="download-list"></div>
+              </details>
+            </article>
+          </div>
+        </section>
+
+        <!-- 08. Project explanation and formulas for the team presentation. -->
+        <section id="view-about" class="view" aria-label="About the project" hidden>
+          <article class="card about-intro">
+            <p class="eyebrow">FROM PROPOSAL TO WORKING EXPLORATION</p>
+            <h2>Vietnam’s Economic Structure and GDP Growth</h2>
+            <p>
+              A coordinated time-series dashboard, with period comparison and relationship
+              exploration, built around the four research questions in the supplied
+              proposal.
+            </p>
+            <div class="question-grid">
+              <button data-question="q1">
+                <strong>Q1</strong><span>Which sectors gained or lost GDP share?</span>
+              </button>
+              <button data-question="q2">
+                <strong>Q2</strong
+                ><span>Does a smaller share mean a smaller sector value?</span>
+              </button>
+              <button data-question="q3">
+                <strong>Q3</strong
+                ><span>How does composition coincide with real growth?</span>
+              </button>
+              <button data-question="q4">
+                <strong>Q4</strong
+                ><span>How does GDP per person compare with total GDP?</span>
+              </button>
+            </div>
+          </article>
+          <div class="two-column">
+            <article class="card">
+              <h2>Read the measures correctly</h2>
+              <dl class="definition-list">
+                <dt>Sector nominal value</dt>
+                <dd>
+                  Sector share ÷ 100 × GDP in current US$. Never multiply by
+                  constant-price GDP.
+                </dd>
+                <dt>Calculated residual</dt>
+                <dd>
+                  100 − agriculture share − industry share − services share. This is not a
+                  fourth industry.
+                </dd>
+                <dt>Percentage-point change</dt>
+                <dd>
+                  End share − start share. This is different from percentage growth.
+                </dd>
+                <dt>Endpoint change</dt>
+                <dd>(End value ÷ start value − 1) × 100.</dd>
+                <dt>Compound annual growth rate (CAGR)</dt>
+                <dd>
+                  ((End ÷ start) ^ (1 ÷ elapsed years) − 1) × 100. Unavailable for a
+                  single year.
+                </dd>
+                <dt>Common-base index</dt>
+                <dd>Value in year t ÷ value in the selected start year × 100.</dd>
+              </dl>
+            </article>
+            <article class="card">
+              <h2>Interaction guide</h2>
+              <ol class="guide-list">
+                <li>
+                  Choose a period with the year controls, presets or the overview brush.
+                </li>
+                <li>
+                  Hover a chart to read one shared year. Click to pin it; click again or
+                  press Escape to release.
+                </li>
+                <li>
+                  Use the Inspect year selector for the same information without a mouse.
+                </li>
+                <li>
+                  Focus a time chart and use ← / → to move one year, Home / End to jump,
+                  Enter to pin.
+                </li>
+                <li>
+                  Hover a sector legend to focus it temporarily. Click to lock; click
+                  again to restore.
+                </li>
+                <li>
+                  Export the selected data, download a chart as SVG, or copy a
+                  reproducible view link.
+                </li>
+              </ol>
+              <p class="small-note">
+                A single-year period is supported. CAGR becomes N/A, changes become zero,
+                and the common-base index is 100. Tiny residuals below 10⁻⁹ pp display as
+                zero.
+              </p>
+              <button id="print-button" class="button">Print current project view</button>
+            </article>
+          </div>
+          <article class="card">
+            <h2>How the six labs power this project</h2>
+            <div class="table-wrap">
+              <table class="lab-table">
+                <thead>
+                  <tr>
+                    <th>Lab</th>
+                    <th>Knowledge applied</th>
+                    <th>In this website</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>01</td>
+                    <td>HTML, CSS, native SVG, JavaScript functions</td>
+                    <td>
+                      Semantic layout, responsive styles, SVG marks and reusable helpers
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>02</td>
+                    <td>CSV parsing, data binding, bars, scatterplots, bins</td>
+                    <td>
+                      Validated loading, growth bars, year scatterplot and actual growth
+                      histogram
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>03</td>
+                    <td>Linear/time/square-root scales, axes, visual encoding</td>
+                    <td>
+                      Labeled chart axes, inverted Y, consistent sectors and proportional
+                      bubbles
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>04</td>
+                    <td>Keyed enter/update/exit, sorting and transitions</td>
+                    <td>
+                      Year/sector keys, range updates, animated bars, sorting and Undo
+                      range
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>05</td>
+                    <td>Pointer events, tooltips, pin/unpin, brush</td>
+                    <td>
+                      Shared year detail, locked readout, Escape and scatter selection
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>06</td>
+                    <td>Grouping, line/area paths, shared date and legend focus</td>
+                    <td>
+                      Sector lines, GDP index comparison, stacked structure and locked
+                      sector focus
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="chart-note">
+              Implementation adjustment: D3 v7 replaces the Plotly.js choice in the
+              proposal to apply the six labs directly. Research questions, data scope and
+              formulas are preserved.
+            </p>
+          </article>
+          <div class="two-column">
+            <article class="card">
+              <h2>Project team</h2>
+              <div class="team-member">
+                <strong>Nguyễn Hoàng Thiên Tứ</strong
+                ><span>ITDSIU25050 · Leader &amp; Visualization Lead</span>
+              </div>
+              <div class="team-member">
+                <strong>Nguyễn Vinh</strong
+                ><span>ITDSIU25052 · Data &amp; Analysis Lead</span>
+              </div>
+              <div class="team-member">
+                <strong>Nguyễn Thị Kim Ngân</strong
+                ><span>ITDSIU25023 · Web &amp; Integration Lead</span>
+              </div>
+              <a class="source-link" href="data/Project_Proposal.pdf" target="_blank"
+                >Read the supplied proposal ↗</a
+              >
+            </article>
+            <article class="card">
+              <h2>Evaluation &amp; reproducibility</h2>
+              <p class="small-note">
+                The proposal’s formative study with 3–5 students and 80% unassisted task
+                success is pending. Technical checks are separate from a human usability
+                study.
+              </p>
+              <p class="small-note">
+                The package includes preparation code, source data, formula tests, lab
+                mapping, an evaluation worksheet and setup instructions. AI assistance was
+                used in implementation; the team must review, explain and test the
+                submitted work.
+              </p>
+              <a class="button primary" href="https://vietnam-gdp-observatory-thien-tu-2026.doublejive.chatgpt.site/downloads/Vietnam_GDP_Project.zip" download
+                >↓ Download complete project</a
+              >
+            </article>
+          </div>
+        </section>
+
+        <footer class="page-footer">
+          <span>Vietnam GDP Observatory · DSDV Project</span>
+          <span id="data-mode">World Bank WDI · supplied snapshot · 1990–2024</span>
+        </footer>
+      </div>
+    </main>
+
+    <div id="chart-tooltip" class="tooltip" role="tooltip" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <dialog id="share-dialog">
+      <form method="dialog">
+        <h2>Copy this view</h2>
+        <p>The link restores your period, selected year and chart settings.</p>
+        <label for="share-url">View URL</label>
+        <textarea id="share-url" rows="4" readonly></textarea>
+        <button class="button primary" value="close">Close</button>
+      </form>
+    </dialog>
+  </body>
+</html>
