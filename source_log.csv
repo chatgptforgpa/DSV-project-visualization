@@ -1,0 +1,8 @@
+field,indicator,unit,url
+gdp_real_usd_2015,NY.GDP.MKTP.KD,Constant 2015 US$,https://data.worldbank.org/indicator/NY.GDP.MKTP.KD?locations=VN
+gdp_current_usd,NY.GDP.MKTP.CD,Current US$,https://data.worldbank.org/indicator/NY.GDP.MKTP.CD?locations=VN
+gdp_growth_pct,NY.GDP.MKTP.KD.ZG,"% per year, real",https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=VN
+gdp_real_per_capita_usd_2015,NY.GDP.PCAP.KD,2015 US$/person,https://data.worldbank.org/indicator/NY.GDP.PCAP.KD?locations=VN
+agriculture_share_pct,NV.AGR.TOTL.ZS,"% GDP, current prices",https://data.worldbank.org/indicator/NV.AGR.TOTL.ZS?locations=VN
+industry_share_pct,NV.IND.TOTL.ZS,"% GDP, current prices",https://data.worldbank.org/indicator/NV.IND.TOTL.ZS?locations=VN
+services_share_pct,NV.SRV.TOTL.ZS,"% GDP, current prices",https://data.worldbank.org/indicator/NV.SRV.TOTL.ZS?locations=VN
